@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Club Azuna - Preisrechner</title>
+    <style>
+        body {
+            background-color: #0b0c10;
+            color: #c5c6c7;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .calculator-card {
+            background: linear-gradient(145deg, #1f2833, #151a21);
+            border: 2px solid #45f3ff;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(69, 243, 255, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed #45f3ff;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #45f3ff;
+            font-size: 24pt;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(69, 243, 255, 0.5);
+        }
+
+        .header p {
+            color: #66fcf1;
+            margin: 5px 0 0 0;
+            font-size: 11pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            color: #66fcf1;
+            font-size: 13pt;
+            text-transform: uppercase;
+            margin: 20px 0 10px 0;
+            border-left: 4px solid #45f3ff;
+            padding-left: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* Haupt-Item klickbar gemacht */
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(69, 243, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.15s ease-in-out;
+            user-select: none;
+        }
+
+        .menu-item:hover {
+            background: rgba(69, 243, 255, 0.08);
+            border-color: #45f3ff;
+            transform: scale(1.01);
+        }
+
+        .item-details {
+            flex-grow: 1;
+        }
+
+        .item-name {
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 12pt;
+        }
+
+        .item-price {
+            color: #45f3ff;
+            font-size: 10.5pt;
+            margin-top: 2px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-qty {
+            background: #1f2833;
+            border: 1px solid #45f3ff;
+            color: #45f3ff;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14pt;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-qty:hover {
+            background: #45f3ff;
+            color: #0b0c10;
+            box-shadow: 0 0 8px #45f3ff;
+        }
+
+        .qty-input {
+            width: 35px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 13pt;
+            font-weight: bold;
+            pointer-events: none; /* Verhindert Tastatur-Fokus-Konflikte beim Klicken */
+        }
+
+        .total-section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px dashed #45f3ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-label {
+            color: #ffffff;
+            font-size: 14pt;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .total-amount {
+            color: #45f3ff;
+            font-size: 24pt;
+            font-weight: bold;
+            text-shadow: 0 0 12px rgba(69, 243, 255, 0.6);
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 12px;
+            font-size: 11pt;
+            transition: all 0.2s;
+        }
+
+        .btn-save {
+            background: #45f3ff;
+            border: none;
+            color: #0b0c10;
+            box-shadow: 0 0 10px rgba(69, 243, 255, 0.3);
+        }
+
+        .btn-save:hover {
+            background: #66fcf1;
+            box-shadow: 0 0 15px #66fcf1;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 1px solid rgba(197, 198, 199, 0.3);
+            color: #c5c6c7;
+        }
+
+        .btn-reset:hover {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+            background: rgba(255, 77, 77, 0.1);
+        }
+
+        /* Speicher-Historie */
+        .history-card {
+            width: 100%;
+            max-width: 500px;
+            background: #151a21;
+            border: 1px solid rgba(197, 198, 199, 0.2);
+            border-radius: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(197, 198, 199, 0.2);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .history-title {
+            color: #66fcf1;
+            font-size: 11pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .btn-clear-history {
+            background: transparent;
+            border: none;
+            color: #ff4d4d;
+            cursor: pointer;
+            font-size: 9pt;
+            text-transform: uppercase;
+        }
+
+        .history-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #45f3ff;
+            font-size: 10pt;
+        }
+
+        .history-time {
+            color: #657487;
+            font-size: 9pt;
+            margin-bottom: 4px;
+        }
+
+        .history-details {
+            color: #ffffff;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .history-total {
+            color: #45f3ff;
+            font-weight: bold;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <div class="header">
+        <h1>Club Azuna</h1>
+        <p>Getränke-Kalkulator</p>
+    </div>
+
+    <div class="section-title">Cocktails & Signatures</div>
+    
+    <div class="menu-item" data-name="Neon Rush" data-price="650" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Neon Rush</div>
+            <div class="item-price">650 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Midnight Rebel" data-price="750" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Midnight Rebel</div>
+            <div class="item-price">750 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Asuna Mama (Special)" data-price="1250" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Asuna Mama (Special)</div>
+            <div class="item-price">1.250 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Emerald Breeze" data-price="850" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Emerald Breeze</div>
+            <div class="item-price">850 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Sunset Desire" data-price="950" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Sunset Desire</div>
+            <div class="item-price">950 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Asuna Draft" data-price="350" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Asuna Draft</div>
+            <div class="item-price">350 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Electric Lime" data-price="500" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Electric Lime</div>
+            <div class="item-price">500 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="section-title">Alkoholfrei</div>
+
+    <div class="menu-item" data-name="Club Cola" data-price="150" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Club Cola</div>
+            <div class="item-price">150 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Neon Boost" data-price="350" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Neon Boost</div>
+            <div class="item-price">350 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="menu-item" data-name="Moonlight Tonic" data-price="250" onclick="itemClick(event, this)">
+        <div class="item-details">
+            <div class="item-name">Moonlight Tonic</div>
+            <div class="item-price">250 $</div>
+        </div>
+        <div class="quantity-control">
+            <button class="btn-qty" onclick="changeQty(event, this, -1)">-</button>
+            <input type="number" class="qty-input" value="0" min="0">
+            <button class="btn-qty" onclick="changeQty(event, this, 1)">+</button>
+        </div>
+    </div>
+
+    <div class="total-section">
+        <div class="total-label">Gesamtsumme:</div>
+        <div class="total-amount" id="totalPrice">0 $</div>
+    </div>
+
+    <button class="action-btn btn-save" onclick="saveAbrechnung()">Abrechnung Speichern</button>
+    <button class="action-btn btn-reset" onclick="resetCalculator()">Zähler zurücksetzen</button>
+</div>
+
+<!-- Verkaufsverlauf / Gespeicherte Daten -->
+<div class="history-card">
+    <div class="history-header">
+        <h3 class="history-title">Gespeicherte Abrechnungen</h3>
+        <button class="btn-clear-history" onclick="clearHistory()">Verlauf leeren</button>
+    </div>
+    <div class="history-list" id="historyList">
+        <!-- Einträge landen hier per JavaScript -->
+    </div>
+</div>
+
+<script>
+    // Direktes Klicken auf die Zeile erhöht den Zähler
+    function itemClick(event, element) {
+        // Ignorieren, wenn direkt auf die Buttons geklickt wurde
+        if (event.target.classList.contains('btn-qty')) return;
+        
+        const input = element.querySelector('.qty-input');
+        input.value = (parseInt(input.value) || 0) + 1;
+        calculateTotal();
+    }
+
+    // Plus / Minus Buttons steuern
+    function changeQty(event, button, delta) {
+        event.stopPropagation(); // Verhindert doppelten Trigger durch den Zeilen-Klick
+        const input = button.parentElement.querySelector('.qty-input');
+        let currentVal = parseInt(input.value) || 0;
+        let newVal = currentVal + delta;
+        if (newVal < 0) newVal = 0;
+        input.value = newVal;
+        calculateTotal();
+    }
+
+    // Summe berechnen
+    let currentTotal = 0;
+    function calculateTotal() {
+        let total = 0;
+        const items = document.querySelectorAll('.menu-item');
+        items.forEach(item => {
+            const price = parseInt(item.getAttribute('data-price'));
+            const qty = parseInt(item.querySelector('.qty-input').value) || 0;
+            total += price * qty;
+        });
+        currentTotal = total;
+        document.getElementById('totalPrice').innerText = total.toLocaleString('de-DE') + ' $';
+    }
+
+    // Abrechnung im lokalen Speicher sichern
+    function saveAbrechnung() {
+        if (currentTotal === 0) {
+            alert("Bitte wähle zuerst Getränke aus!");
+            return;
+        }
+
+        const items = document.querySelectorAll('.menu-item');
+        let gekaufteArtikel = [];
+
+        items.forEach(item => {
+            const qty = parseInt(item.querySelector('.qty-input').value) || 0;
+            if (qty > 0) {
+                const name = item.getAttribute('data-name');
+                gekaufteArtikel.push(`${qty}x ${name}`);
+            }
+        });
+
+        const jetzt = new Date();
+        const zeitString = jetzt.toLocaleDateString('de-DE') + ' - ' + jetzt.toLocaleTimeString('de-DE', {hour: '2-digit', minute:'2-digit'});
+
+        const neuerEintrag = {
+            zeit: zeitString,
+            details: gekaufteArtikel.join(', '),
+            total: currentTotal
+        };
+
+        // Aus dem LocalStorage laden
+        let verlauf = JSON.parse(localStorage.getItem('azuna_verlauf')) || [];
+        verlauf.unshift(neuerEintrag); // Neuen Eintrag ganz oben einfügen
+        localStorage.setItem('azuna_verlauf', JSON.stringify(verlauf));
+
+        renderHistory();
+        resetCalculator();
+    }
+
+    // Verlauf anzeigen
+    function renderHistory() {
+        const historyList = document.getElementById('historyList');
+        const verlauf = JSON.parse(localStorage.getItem('azuna_verlauf')) || [];
+        
+        if (verlauf.length === 0) {
+            historyList.innerHTML = '<div style="color:#657487; text-align:center; padding: 10px; font-size:10pt;">Noch keine Abrechnungen gespeichert.</div>';
+            return;
+        }
+
+        historyList.innerHTML = '';
+        verlauf.forEach(eintrag => {
+            historyList.innerHTML += `
+                <div class="history-item">
+                    <div class="history-time">${eintrag.zeit}</div>
+                    <div class="history-details">${eintrag.details}</div>
+                    <div class="history-total">${eintrag.total.toLocaleString('de-DE')} $</div>
+                </div>
+            `;
+        });
+    }
+
+    // Zähler auf 0 setzen
+    function resetCalculator() {
+        const inputs = document.querySelectorAll('.qty-input');
+        inputs.forEach(input => input.value = 0);
+        calculateTotal();
+    }
+
+    // Gesamten Verlauf löschen
+    function clearHistory() {
+        if (confirm("Möchtest du wirklich alle gespeicherten Abrechnungen löschen?")) {
+            localStorage.removeItem('azuna_verlauf');
+            renderHistory();
+        }
+    }
+
+    // Beim Laden der Seite alten Verlauf wiederherstellen
+    window.onload = function() {
+        renderHistory();
+    };
+</script>
+
+</body>
+</html>
